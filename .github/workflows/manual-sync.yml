@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
 
       - name: Migraciones y seed de base de datos
         run: |
@@ -49,7 +49,7 @@ jobs:
           node -e '
           const runId = String(process.env.GITHUB_RUN_ID || Date.now());
           const jobStatus = process.env.JOB_STATUS === "success" ? "success" : "failed";
-          const stores = ["carrefour", "vea", "dia", "monarca", "golopolis", "cooperativa-obrera"];
+          const stores = ["carrefour", "vea", "dia", "monarca", "golopolis", "cooperativa-obrera", "asia"];
           
           const payload = {
             runs: stores.map(source => ({
