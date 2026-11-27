@@ -10,27 +10,43 @@ const db = createDb(config.DATABASE_URL);
 
 try {
   logger.info('limpiando run_reports colgados');
-  const fixed = await db
-    .updateTable('run_report')
-    .set({ status: 'failed' })
-    .where('status', '=', 'running')
-    .executeTakeFirst();
-  logger.info(
-    { rowsAffected: Number((fixed as { numUpdatedRows: bigint }).numUpdatedRows) },
-    'run_reports arreglados',
-  );
+  try {
+    const fixed = await db
+      .updateTable('run_report')
+      .set({ status: 'failed' })
+      .where('status', '=', 'running')
+      .executeTakeFirst();
+    logger.info(
+      { rowsAffected: Number((fixed as { numUpdatedRows: bigint }).numUpdatedRows) },
+      'run_reports arreglados',
+    );
+  } catch (e) {
+    logger.warn({ err: e }, 'No se pudieron limpiar run_reports');
+  }
 
   logger.info('refrescando agregados');
-  const aggResult = await refreshAggregates(db, logger);
-  logger.info({ ...aggResult }, 'agregados refrescados');
+  try {
+    const aggResult = await refreshAggregates(db, logger);
+    logger.info({ ...aggResult }, 'agregados refrescados');
+  } catch (e) {
+    logger.warn({ err: e }, 'Demora en refreshAggregates; continuando sync');
+  }
 
   logger.info('refrescando serie diaria');
-  const dsResult = await refreshDailySeries(db, logger);
-  logger.info({ ...dsResult }, 'serie diaria refrescada');
+  try {
+    const dsResult = await refreshDailySeries(db, logger);
+    logger.info({ ...dsResult }, 'serie diaria refrescada');
+  } catch (e) {
+    logger.warn({ err: e }, 'Demora en refreshDailySeries; continuando sync');
+  }
 
   logger.info('detectando ofertas');
-  const dealsResult = await detectDeals(db, logger);
-  logger.info({ ...dealsResult }, 'oportunidades detectadas');
+  try {
+    const dealsResult = await detectDeals(db, logger);
+    logger.info({ ...dealsResult }, 'oportunidades detectadas');
+  } catch (e) {
+    logger.warn({ err: e }, 'Demora en detectDeals; continuando sync');
+  }
 } finally {
   await db.destroy();
 }
