@@ -54,6 +54,9 @@ export async function refreshAggregates(
   const startedAt = Date.now();
 
   const counts = await db.transaction().execute(async (trx) => {
+    // Extiende el límite de Supabase de 2 a 10 minutos para la consulta masiva
+    await sql`set local statement_timeout = '10min'`.execute(trx);
+
     const result = await sql<RefreshCounts>`
       with latest as (
         select ml.product_id,
