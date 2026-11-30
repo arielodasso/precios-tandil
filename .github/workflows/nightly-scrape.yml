@@ -47,7 +47,7 @@ jobs:
     needs: scrape
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    if: success()
+    if: !cancelled()
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       LOG_LEVEL: info
