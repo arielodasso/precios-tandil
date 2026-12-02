@@ -1,4 +1,5 @@
 name: nightly-scrape
+
 on:
   schedule:
     - cron: '0 3 * * *' # 03:00 UTC = 00:00 ART
@@ -47,7 +48,7 @@ jobs:
     needs: scrape
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    if: !cancelled()
+    if: "!cancelled()"
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       LOG_LEVEL: info
@@ -93,7 +94,6 @@ jobs:
               finished_at: new Date().toISOString()
             }))
           };
-
           fetch(process.env.REPORT_URL, {
             method: "POST",
             headers: {
