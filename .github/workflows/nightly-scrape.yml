@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 300 # 5 horas por tienda (GitHub público permite hasta 6h)
     strategy:
       fail-fast: false
+      max-parallel: 3      
       matrix:
         store: [golopolis, carrefour, monarca, dia, cooperativa-obrera, vea, asia]
     env:
